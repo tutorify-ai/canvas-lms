@@ -7,7 +7,8 @@ spec:
 ---
 # Tutorify CI for the canvas-lms fork (GitLab). Replaces .github/workflows/build-image.yml.
 # The upstream .github/ files stay in the tree so upstream merges do not conflict; they are inert
-# here. A build runs only from Build > Run pipeline on main with a new image_tag:
+# here. A build runs only from Build > Run pipeline on main (or the same through the API) with a
+# new image_tag:
 #   tag-guard  refuses a malformed or existing tag (the ECR repo is MUTABLE, dev runs a pinned tag)
 #   build      Kaniko, linux/arm64, one manifest per tag, pushed with GitLabCiEcrPush-canvas-lms
 # The build requests 12 CPU / 24 GiB, which fits only the temporary cax41 node (ops-hetzner
@@ -16,7 +17,7 @@ spec:
 # Canvas image".
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|api)$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - .gitlab-ci.yml
@@ -49,7 +50,7 @@ tag-guard:
     name: public.ecr.aws/aws-cli/aws-cli:2.43.7
     entrypoint: [""]
   rules:
-    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|api)$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   id_tokens:
     AWS_ID_TOKEN:
       aud: sts.amazonaws.com
@@ -69,7 +70,7 @@ build:
   stage: build
   needs: [tag-guard]
   rules:
-    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|api)$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   # Kaniko, not BuildKit: SELinux on the k3s nodes denies BuildKit's devpts mount.
   image:
     name: ghcr.io/osscontainertools/kaniko:v1.29.1-debug
