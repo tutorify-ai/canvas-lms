@@ -11,7 +11,7 @@ spec:
 # new image_tag:
 #   tag-guard  refuses a malformed or existing tag (the ECR repo is MUTABLE, dev runs a pinned tag)
 #   build      Kaniko, linux/arm64, one manifest per tag, pushed with GitLabCiEcrPush-canvas-lms
-# The build requests 12 CPU / 24 GiB, which fits only the temporary cax41 node (ops-hetzner
+# The build requests 7 CPU / 13 GiB, which fits only the temporary cax31 node (ops-hetzner
 # ops/k3s, CI_LARGE_NODES=1). Without that node the pod stays Pending and the job fails after
 # the runner's 600 s poll timeout. Runbook: ops-hetzner docs/runbooks/gitlab.md, "Building the
 # Canvas image".
@@ -82,10 +82,10 @@ build:
       aud: sts.amazonaws.com
   variables:
     GIT_DEPTH: "1"
-    KUBERNETES_CPU_REQUEST: "12"
-    KUBERNETES_MEMORY_REQUEST: "24Gi"
-    KUBERNETES_MEMORY_LIMIT: "28Gi"
-    KUBERNETES_EPHEMERAL_STORAGE_REQUEST: "150Gi"
+    KUBERNETES_CPU_REQUEST: "7"
+    KUBERNETES_MEMORY_REQUEST: "13Gi"
+    KUBERNETES_MEMORY_LIMIT: "14Gi"
+    KUBERNETES_EPHEMERAL_STORAGE_REQUEST: "100Gi"
     AWS_ROLE_ARN: arn:aws:iam::985384755045:role/GitLabCiEcrPush-canvas-lms
     # The ECR helper re-assumes the role through the token file for every call, so the push
     # after a long build does not reuse STS credentials that expired during it.
