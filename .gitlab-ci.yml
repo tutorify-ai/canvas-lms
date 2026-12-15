@@ -11,9 +11,9 @@ spec:
 # new image_tag:
 #   tag-guard  refuses a malformed or existing tag (the ECR repo is MUTABLE, dev runs a pinned tag)
 #   build      Kaniko, linux/arm64, one manifest per tag, pushed with GitLabCiEcrPush-canvas-lms
-# The build requests 7 CPU / 13 GiB, which fits only the temporary cax31 node (ops-hetzner
-# ops/k3s, CI_LARGE_NODES=1). Without that node the pod stays Pending and the job fails after
-# the runner's 600 s poll timeout. Runbook: ops-hetzner docs/runbooks/gitlab.md, "Building the
+# The build requests 7 CPU / 13 GiB, more than the standing CI node holds: it runs on the stage
+# node tutorify-ops-stage-fsn1-oha, moved into the CI pool for the build. Without that the pod
+# stays Pending and the job fails after the runner's 600 s poll timeout. Runbook: ops-hetzner docs/runbooks/gitlab.md, "Building the
 # Canvas image".
 workflow:
   rules:
