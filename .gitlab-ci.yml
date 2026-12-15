@@ -94,8 +94,9 @@ build:
   script:
     - |
       set -eu
-      umask 077
-      printf '%s' "$AWS_ID_TOKEN" > /kaniko/aws-id-token
+      # umask only for the token: Kaniko's RUN steps inherit the shell's umask, and 077 makes
+      # apt keyrings unreadable for _apt (NO_PUBKEY) and every image file owner-only.
+      (umask 077; printf '%s' "$AWS_ID_TOKEN" > /kaniko/aws-id-token)
       export AWS_WEB_IDENTITY_TOKEN_FILE=/kaniko/aws-id-token
       export AWS_ROLE_SESSION_NAME="gitlab-$CI_PROJECT_ID-$CI_JOB_ID"
       mkdir -p "$DOCKER_CONFIG"
