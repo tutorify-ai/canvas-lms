@@ -95,8 +95,8 @@ build:
     - |
       set -eu
       umask 077
-      printf '%s' "$AWS_ID_TOKEN" > /tmp/aws-id-token
-      export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/aws-id-token
+      printf '%s' "$AWS_ID_TOKEN" > /kaniko/aws-id-token
+      export AWS_WEB_IDENTITY_TOKEN_FILE=/kaniko/aws-id-token
       export AWS_ROLE_SESSION_NAME="gitlab-$CI_PROJECT_ID-$CI_JOB_ID"
       mkdir -p "$DOCKER_CONFIG"
       printf '{"credHelpers":{"%s":"ecr-login"}}' "$ECR_REGISTRY" > "$DOCKER_CONFIG/config.json"
